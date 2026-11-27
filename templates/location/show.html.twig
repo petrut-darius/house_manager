@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Your families {{ location.name }} location!{% endblock %}
+
+{% block body %}
+<div class="text-center my-4">
+    <h1 class="text-4xl font-bold text-center my-4">Your families {{ location.name }} location.</h1>
+
+    <div class="border-2 rounded-lg mx-auto p-4 w-fit bg-gray-300/50">
+        <div class="m-6 bg-white border-1 rounded-lg p-4">
+            <h2 class="text-3xl font-bold">Location photo</h2>
+        </div>
+
+        <div class="m-6 bg-white border-1 rounded-lg p-4">
+            <img src="{{ asset('uploads/photos/' ~ location.photoFilename) }}" style="width: 500px; object-fit: cover;" class="mx-auto"/>
+        </div>
+
+        <div class="m-6 bg-white border-1 rounded-lg p-4">
+            <h2>Add a new item?</h2>
+            {{ component("Link", {
+                href: path("app_items_new"),
+                text: "Add item."
+            })}}
+        </div>
+
+        <div class="m-6 bg-white border-1 rounded-lg p-4">
+            <table class="mx-auto">
+                <tr>
+                    <th>Item name</th>
+                    <th>Action</th>
+                </tr>
+                {% for item in location.items %}
+                    <tr>
+                        <td class="font-mono">{{ item.name }}</td>
+                        <td><a href="{{ path('app_item_edit', { 'id': item.id }) }}" class="bg-red-600 text-white border p-2">Edit item</a></td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+</div
+{% endblock %}

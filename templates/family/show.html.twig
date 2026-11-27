@@ -1,0 +1,117 @@
+{% block head %}
+    <script src="family.js"></script>
+{% endblock %}
+
+{% extends 'base.html.twig' %}
+
+{% block title %}Your families!{% endblock %}
+
+{% block body %}
+<div class="text-center my-4">
+    <h1 class="text-4xl font-bold text-center my-4">{{ family.name }} family space.</h1>
+
+    <div class="border-2 rounded-lg mx-auto p-4 w-fit bg-gray-300/50">
+        <div x-data='{ open: false }' class="m-6 bg-white border-1 rounded-lg p-4">
+            <h2 @click="open = !open" class="text-3xl bold text-center cursor-pointer">Add new memebers &nbsp;&nbsp;<span x-show="!open">⏷</span><span x-show="open">⏶</span></h2>
+
+            <form
+                x-show="open"
+                @click.outside="open = false; $refs.email.textContent = ''"
+                x-data='{ query: "",
+                        users: [],
+                        selectedUser: "0",
+                        async getUsersByEmail(value) {
+                            console.log("getUsersByEmail called");
+                            const response = await fetch(`/families/search-user?q=${encodeURIComponent(value)}`, {
+                                method: "GET",
+                            });
+
+                            this.$refs.message.textContent = "";
+
+                            const data = await response.json();
+
+                            if(response.status === 422) {
+                                this.$refs.message.textContent = data.error;
+                            }
+
+                            if(!response.ok) {
+                                this.$refs.message.textContent = "Some error occurred, please try again later, and try to speak to thepdi.";
+                            }
+
+                            this.users = data;
+                        },
+                        async sendInvitation() {
+                            if(this.selectedUser <= 0) {
+                                this.$refs.message.textContent = "You did not select any user to send the invitation to";
+                            }
+
+                            const response = await fetch(`/families/${encodeURIComponent({{ family.id }})}/user/${encodeURIComponent(this.selectedUser)}`, {
+                                method: "POST",
+                            });
+
+                            const data = await response.json();
+
+                            if(response.status === 200) {
+                                this.selectedUser = 0;
+                                this.$refs.message.textContent = "Invitation sent successfully";
+                            }else if(response.status === 422){
+                                this.$refs.message.textContent = data.error;
+                            }
+                        }
+                }'
+                x-init='$watch("query", Alpine.debounce(val => getUsersByEmail(val), 1000))'
+                action='{{ path("app_family_invite", {id: family.id, userId: "0"}) }}'
+                @submit.prevent="sendInvitation"
+                method="POST" 
+                class="flex flex-col gap-4 mt-4">
+
+                <!-- makes request to app_family_search_user -->
+                <input x-ref="email" x-model="query" id="email" type="text" placeholder="Enter user email..." autocomplete="email" />
+
+                <!-- render the first 3 results of the text in the text input -->
+                <template x-for="user in users" :key="user.id">
+                    <div @click="selectedUser = user.id;"
+                        :class='selectedUser === user.id ? "cursor-pointer rounded-2xl border border-black bg-blue-200" : "cursor-pointer rounded-2xl border border-black hover:bg-blue-200 transition-all"'
+                    >
+                        <small>On click select</small>
+                        <p x-text="user.email"></p>
+                    </div>
+                </template>
+
+                <div x-ref="message"></div>
+
+                <!--
+                {{ component("Button", {
+                    type: "save",
+                    text: "Send invitation",
+                })}}
+                -->
+
+                <button type="submit" class="bg-blue-500 text-white hover:text-blue-500 hover:bg-white hover:border hover:border-blue-700 hover:shadow hover:shadow-blue-700 hover:scale-105 transition-all py-2 rounded">
+                    Send invitation
+                </button>
+            </form>
+        </div>
+
+        <div class="m-6 bg-white border-1 rounded-lg p-4">
+            <h2 class="text-3xl bold text-center">Family members</h2>
+            <div>
+                {% for user in users %}
+                <div>
+                    {{ user.email }}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="m-6 bg-white border-1 rounded-lg p-4">
+            <h2 class="text-3xl bold text-center">Locations</h2>
+            <p>{{ component("Link", {
+                href: path("app_locations", { "id": family.id }),
+                text: "Here is the list of all your families location..."
+            }) }}
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

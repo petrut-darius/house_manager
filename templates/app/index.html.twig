@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Home page!{% endblock %}
+
+{% block body %}
+{# delete this on login redirect #}
+{% for flashSuccess in app.flashes("success") %}
+    {{flash.success}}
+{% endfor %}
+
+<h1 class="text-4xl font-bold text-center my-4">Welcome to House Manager.</h1>
+
+<div class="text-center my-4">
+    {% if app.user %}
+        <h1 class="text-4xl font-bold text-center my-4">Welcome, {{ app.user.email }}</h1>
+        
+        <div class="border-2 rounded-lg mx-auto p-4 w-fit bg-gray-300/50">
+            <div class="m-6 bg-white border-1 rounded-lg p-4">
+                <p>If a family memeber of yours has already created the family on the app, wait for an invitation.</p>
+            </div>
+
+            {% if app.user.families is not empty %}
+                <div class="m-6 bg-white border-1 rounded-lg p-4">
+                    <h2>Your current families</h2>
+                    {{ component("Link", {
+                        href: path("app_family"),
+                        text: "Your families."
+                    })}}
+                </div>
+            {% endif %}
+
+            <div class="m-6 bg-white border-1 rounded-lg p-4">
+                <h2>Create your own family?</h2>
+                {{ component("Link", {
+                    href: path("app_family_new"),
+                    text: "Create your family."
+                })}}
+            </div>
+
+            <div class="m-6 bg-white border-1 rounded-lg p-4">
+                <h2>Family invitations.</h2>
+                //live notifs
+            </div>
+        </div>
+    {% else %}
+        <h1 class="text-4xl font-bold text-center">You are not registered.</h1>
+
+        <div class="border-2 rounded-lg mx-auto p-4 w-fit bg-gray-300/50">
+            <div>Please {{ component("Link", {
+                href: path("app_login"),
+                text: "login"
+            })}} or {{ component("Link", {
+                href: path("app_register"),
+                text: "register"
+            })}}
+            to be able to access your House Manager.</div>
+            //here logo
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

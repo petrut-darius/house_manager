@@ -1,0 +1,13 @@
+        {{ form_start(form) }}
+            {{ form_label(form.name) }}
+            {{ form_widget(form.name) }}
+            <br>
+            {{ form_label(form.description) }}
+            {{ form_widget(form.description) }}
+            <br>
+            {{ form_label(form.location)}}
+            {{ form_widget(form.location)}}
+            <br>
+
+            {{ form_widget(form.save)}}
+        {{ form_end(form) }}

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <h1>Hello, {{ user.email }}!</h1>
+
+    <p>This is an invitation to the {{ family.name }} family.</p>
+    
+    <b>if you don't want to be a part of this family ignore this email.</b>
+
+    <p>But if you want to be part of this family, access this link <a href="localhost:8000/families/invitation/{{invitation.token}}/accept">Accept invitation</a></p>
+
+</body>
+</html>

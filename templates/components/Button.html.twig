@@ -1,0 +1,12 @@
+{% set color = null %}
+{% if type == "save" %}
+    {% set color = "blue" %}
+{% elseif type == "update" %}
+    {% set color = "green" %}
+{% elseif type == "delete" %}
+    {% set color = "red" %}
+{% else %}
+    {% set color = "orange" %}
+{% endif %}
+
+<button type="submit" class="bg-{{color}}-500 text-white hover:text-{{color}}-500 hover:bg-white hover:border hover:border-{{color}}-700 hover:shadow hover:shadow-{{color}}-700 hover:scale-105 transition-all py-2 rounded">{{ text }}</button>
