@@ -8,6 +8,7 @@ use App\Entity\User;
 use App\Form\FamilyFormType;
 use App\Security\Voter\FamilyVoter;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -126,10 +127,10 @@ final class FamilyController extends AbstractController
         ]);
     }
 
-    #[Route("/families/{id}/delete", name: "app_family_delete", requirements: ["id" => "\d+"], methods: ["POST"])]
+    #[Route("/families/{id}/delete", name: "app_family_delete", requirements: ["id" => "\d+"], methods: ["GET"])]
     #[IsGranted("ROLE_USER")]
     #[IsGranted(FamilyVoter::DELETE, "family")]
-    public function deleteFamily(Family $family, EntityManagerInterface $entityManager): Response
+    public function deleteFamily(Family $family, #[CurrentUser] User $user, EntityManagerInterface $entityManager): Response
     {
         $entityManager->remove($family);
         $entityManager->flush();
@@ -163,13 +164,11 @@ final class FamilyController extends AbstractController
         return $this->json(array_slice($usersDTO, 0, 3), );        
     }
 
-    #[Route("/families/{id}/user/{userId}", name: "app_family_invite", requirements: ["id" => "\d+", "userId" => "\d+"])]
+    #[Route("/families/{id}/user/{userId}", name: "app_family_invite", requirements: ["id" => "\d+", "userId" => "\d+"], methods: ["POST"])]
     #[IsGranted("ROLE_USER")]
     #[IsGranted(FamilyVoter::EDIT, "family")]
-    public function inviteUser(Family $family, int $userId, EntityManagerInterface $entityManager, MailerInterface $mailer): Response
-    {
-        $invitedUser = $entityManager->getRepository(User::class)->find($userId);
-        
+    public function inviteUser(Family $family, #[MapEntity(mapping: ['userId' => "id"])] ?User $invitedUser, EntityManagerInterface $entityManager, MailerInterface $mailer): Response
+    {   
         //user doesnt exist
         if(!$invitedUser) {
             return $this->json(["error" => "That user does not exist."], 422);    
@@ -217,6 +216,41 @@ final class FamilyController extends AbstractController
 
         //flash -> invitation sent
         $this->addFlash("success", "The invitation was sent.");
+
+        return $this->json([], 200);
+    }
+
+    #[Route("/families/{id}/user/{userId}", name: "app_family_user_delete", requirements: ["id" => "\d+", "userId" => "\d+"], methods: "DELETE")]
+    #[IsGranted("ROLE_USER")]
+    #[IsGranted(FamilyVoter::DELETE, "family")]
+    public function removeUser(Family $family, #[MapEntity(mapping: ["userId" => "id"])] User $user, EntityManagerInterface $entityManager): Response
+    {
+        if($family->getOwner()->getId() === $user->getId()) {
+            return $this->json([
+                "error" => "You cannot remove yourself aka the owner",
+            ], 422);
+        }
+
+        if(!$family->getUsers()->contains($user)) {
+            return $this->json([
+                "error" => "User is not part of this family."
+            ], 422);
+        }
+
+        $invitationPending = $entityManager->getRepository(Invitation::class)->findOneBy([
+            "user" => $user,
+            "family" => $family,
+            "status" => "pending"
+        ]);
+
+        if($invitationPending) {
+            return $this->json([
+                "error" => "The user didn't accept the invitation it is still pending"
+            ], 422);
+        }
+
+        $family->removeUser($user);
+        $entityManager->flush();
 
         return $this->json([], 200);
     }

@@ -11,6 +11,17 @@
     <h1 class="text-4xl font-bold text-center my-4">{{ family.name }} family space.</h1>
 
     <div class="border-2 rounded-lg mx-auto p-4 w-fit bg-gray-300/50">
+
+        {% if family.owner.id == app.user.id %}
+
+        <div class="m-6 bg-white border-1 rounded-lg p-4">
+            <h2 class="text-3xl bold text-center">Actions</h2>
+            <div class="flex">
+                <a href={{ path("app_family_edit", { "id": family.id }) }} class="block w-full bg-green-500 p-2 rounded-bl-lg rounded-tl-lg hover:border hover:border-green-700 hover:shadow hover:shadow-green-700 hover:scale-105 hover:text-white transition-all">Edit family</a>
+                <a href={{ path("app_family_delete", { "id": family.id }) }} class="block w-full bg-red-500 p-2 rounded-br-lg rounded-tr-lg hover:border hover:border-red-700 hover:shadow hover:shadow-red-700 hover:scale-105 hover:text-white transition-all">Delete family</a>
+            </div>
+        </div>
+
         <div x-data='{ open: false }' class="m-6 bg-white border-1 rounded-lg p-4">
             <h2 @click="open = !open" class="text-3xl bold text-center cursor-pointer">Add new memebers &nbsp;&nbsp;<span x-show="!open">⏷</span><span x-show="open">⏶</span></h2>
 
@@ -19,7 +30,7 @@
                 @click.outside="open = false; $refs.email.textContent = ''"
                 x-data='{ query: "",
                         users: [],
-                        selectedUser: "0",
+                        selectedUser: 0,
                         async getUsersByEmail(value) {
                             console.log("getUsersByEmail called");
                             const response = await fetch(`/families/search-user?q=${encodeURIComponent(value)}`, {
@@ -43,6 +54,7 @@
                         async sendInvitation() {
                             if(this.selectedUser <= 0) {
                                 this.$refs.message.textContent = "You did not select any user to send the invitation to";
+                                return;
                             }
 
                             const response = await fetch(`/families/${encodeURIComponent({{ family.id }})}/user/${encodeURIComponent(this.selectedUser)}`, {
@@ -70,7 +82,7 @@
 
                 <!-- render the first 3 results of the text in the text input -->
                 <template x-for="user in users" :key="user.id">
-                    <div @click="selectedUser = user.id;"
+                    <div @click="selectedUser === user.id ? selectedUser = 0 : selectedUser = user.id"
                         :class='selectedUser === user.id ? "cursor-pointer rounded-2xl border border-black bg-blue-200" : "cursor-pointer rounded-2xl border border-black hover:bg-blue-200 transition-all"'
                     >
                         <small>On click select</small>
@@ -93,14 +105,65 @@
             </form>
         </div>
 
+        {% endif %}
+
         <div class="m-6 bg-white border-1 rounded-lg p-4">
             <h2 class="text-3xl bold text-center">Family members</h2>
-            <div>
-                {% for user in users %}
-                <div>
-                    {{ user.email }}
-                </div>
-                {% endfor %}
+            <div
+                x-data='{
+                    async removeUser(userId) {
+                        const response = await fetch(`/families/${encodeURIComponent({{ family.id }})}/user/${encodeURIComponent(userId)}`, {
+                            method: "DELETE",
+                        });
+
+                        const data = await response.json();
+
+                        if(response.status === 422) {
+                            this.$refs.message.textContent = data.error;
+                            return;
+                        }
+
+                        if(!response.ok) {
+                            this.$refs.message.textContent = "Some error occurred, please try again later, and try to speak to thepdi.";
+                            return;
+                        }
+
+                        if(response.status === 200) {
+                            this.$refs[`user-${userId}`].classList.add("hidden");
+
+                            this.$refs.message.textContent = "User removed";
+                            return;
+                        }
+                    },
+                }'
+            >
+                <p x-ref="message"></p>
+                <table class="border-separate border-spacing-y-2">
+                    <tr>
+                        <th>User email</th>
+                        {% if family.owner.id === app.user.id %}
+                            <th>Action</th>
+                        {% endif %}
+                    </tr>
+                    <tbody>
+                        {% for user in users %}
+                            <tr class="hidden">
+                                <td>test</td>
+                                <td>testy</td>
+                            </tr>
+                            <tr x-ref="user-{{ user.id }}">
+                                
+                                <td>{{ user.email }}</td>
+
+                                {% if family.owner.id === app.user.id %}
+                                    <td>
+                                        <button @click="removeUser({{ user.id }})" class="bg-red-500 px-2 py-1 ml-2 rounded-lg hover:border hover:border-red-700 hover:shadow hover:shadow-red-700 hover:scale-105 hover:text-white transition-all">Remove</button>
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
         </div>
 

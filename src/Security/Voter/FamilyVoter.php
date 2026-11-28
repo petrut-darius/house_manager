@@ -64,13 +64,15 @@ final class FamilyVoter extends Voter
             return true;
         }
 
-        //comeback when the family has an owner
         return false;
     }
 
     private function canDelete(Family $family, User $user, ?Vote $vote): bool
     {
-        //only delete if it is the owner
+        if($family->getOwner()->getId() === $user->getId()) {
+            return true;
+        }
+
         return false;
     }
 }

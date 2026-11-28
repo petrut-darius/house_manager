@@ -60,7 +60,6 @@ final class LocationController extends AbstractController
             $entityManager->flush();
 
             $this->addFlash("success", "You added the location to the family.");
-
             return $this->redirectToRoute("app_location_show", [ "id" => $location->getId() ]);
         }
 
@@ -105,7 +104,6 @@ final class LocationController extends AbstractController
             $entityManager->flush();
 
             $this->addFlash("success", "You added the location to the family.");
-
             return $this->redirectToRoute("app_location_show", [ "id" => $location->getId() ]);
         }
 

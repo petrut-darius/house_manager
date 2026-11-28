@@ -72,4 +72,24 @@ final class ItemController extends AbstractController
             "form" => $form,
         ], new Response(null, $form->isSubmitted() ? 422 : 200));
     }
+
+    #[Route("/items/{id}", name: "app_item_edit", requirements: ["id" => "\d+"])]
+    #[IsGranted("ROLE_USER")]
+    #[IsGranted(ItemVoter::DELETE, "item")]
+    public function removeItem(Item $item, #[CurrentUser] User $user, EntityManagerInterface $entityManager): Response
+    {
+        if(!$item->getLocation()->getFamily()->getUsers()->contains($user)) {
+            return $this->json([
+                "error" => "You are not part of this family",
+            ], 422);
+        }
+
+        $locationId = $item->getLocation()->getId();
+
+        $entityManager->remove($item);
+        $entityManager->flush();
+
+        $this->addFlash("success", "You deleted the item");
+        return $this->redirectToRoute("app_location_show", ["id" => $locationId]);
+    }
 }

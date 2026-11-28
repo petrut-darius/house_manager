@@ -7,15 +7,15 @@
     <h1 class="text-4xl font-bold text-center my-4">Your families {{ location.name }} location.</h1>
 
     <div class="border-2 rounded-lg mx-auto p-4 w-fit bg-gray-300/50">
-        <div class="m-6 bg-white border-1 rounded-lg p-4">
+        <div class="m-6 bg-white border rounded-lg p-4">
             <h2 class="text-3xl font-bold">Location photo</h2>
         </div>
 
-        <div class="m-6 bg-white border-1 rounded-lg p-4">
+        <div class="m-6 bg-white border rounded-lg p-4">
             <img src="{{ asset('uploads/photos/' ~ location.photoFilename) }}" style="width: 500px; object-fit: cover;" class="mx-auto"/>
         </div>
 
-        <div class="m-6 bg-white border-1 rounded-lg p-4">
+        <div class="m-6 bg-white border rounded-lg p-4">
             <h2>Add a new item?</h2>
             {{ component("Link", {
                 href: path("app_items_new"),
@@ -23,19 +23,55 @@
             })}}
         </div>
 
-        <div class="m-6 bg-white border-1 rounded-lg p-4">
-            <table class="mx-auto">
-                <tr>
-                    <th>Item name</th>
-                    <th>Action</th>
-                </tr>
-                {% for item in location.items %}
+        <div
+            x-data='{
+                async removeItem(itemId) {
+                    const response = await fetch(`/items/${encodeURIComponent(itemId)}`, {
+                        method: "DELETE"
+                    });
+
+                    const data = await response.json;
+
+                    if(response.status === 422) {
+                        this.$refs.message.textContent = data.error;
+                        return;
+                    }
+
+                    if(!response.ok) {
+                        this.$refs.message.textContent = "Some error occurred, please try again later, and try to speak to thepdi.";
+                        return;
+                    }
+
+                    if(response.status === 200) {
+                        this.$refs[`item-${itemId}`].classList.add("hidden");
+                        this.$refs.message.textContent = "Item deleted";
+                        return;
+                    }
+                }
+            
+            }'
+            class="m-6 bg-white border rounded-lg p-4"
+        >
+            {% if location.items is not empty %}
+                <p x-ref="message"></p>
+                <table class="w-full border-separate border-spacing-y-4">
                     <tr>
-                        <td class="font-mono">{{ item.name }}</td>
-                        <td><a href="{{ path('app_item_edit', { 'id': item.id }) }}" class="bg-red-600 text-white border p-2">Edit item</a></td>
+                        <th>Item name</th>
+                        <th colspan="2">Action</th>
                     </tr>
-                {% endfor %}
-            </table>
+                    <tbody>
+                        {% for item in location.items %}
+                            <tr x-ref="item-{{item.id}}">
+                                <td class="font-mono">{{ item.name }}</td>
+                                <td><a href="{{ path('app_item_edit', { 'id': item.id }) }}" class="bg-green-500 px-2 py-1 ml-2 rounded-lg hover:border hover:border-green-700 hover:shadow hover:shadow-green-700 hover:scale-105 hover:text-white transition-all">Edit item</a></td>
+                                <td><button @click="removeItem({{ item.id }})" class="bg-red-500 px-2 py-1 ml-2 rounded-lg hover:border hover:border-red-700 hover:shadow hover:shadow-red-700 hover:scale-105 hover:text-white transition-all">Remove</button></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>There are no items.</p>
+            {% endif %}
         </div>
     </div>
 </div

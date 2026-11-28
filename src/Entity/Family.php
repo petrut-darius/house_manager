@@ -25,7 +25,7 @@ class Family
     /**
      * @var Collection<int, Location>
      */
-    #[ORM\OneToMany(targetEntity: Location::class, mappedBy: 'family')]
+    #[ORM\OneToMany(targetEntity: Location::class, mappedBy: 'family', orphanRemoval: true)]
     private Collection $locations;
 
     /**
@@ -35,13 +35,13 @@ class Family
     private Collection $users;
 
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: false, onDelete: "CASCADE")]
     private ?User $owner = null;
 
     /**
      * @var Collection<int, Invitation>
      */
-    #[ORM\OneToMany(targetEntity: Invitation::class, mappedBy: 'family_id', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: Invitation::class, mappedBy: 'family', orphanRemoval: true)]
     private Collection $invitations;
 
     public function __construct()
@@ -149,7 +149,7 @@ class Family
     {
         if (!$this->invitations->contains($invitation)) {
             $this->invitations->add($invitation);
-            $invitation->setFamilyId($this);
+            $invitation->setFamily($this);
         }
 
         return $this;
@@ -159,8 +159,8 @@ class Family
     {
         if ($this->invitations->removeElement($invitation)) {
             // set the owning side to null (unless already changed)
-            if ($invitation->getFamilyId() === $this) {
-                $invitation->setFamilyId(null);
+            if ($invitation->getFamily() === $this) {
+                $invitation->setFamily(null);
             }
         }
 

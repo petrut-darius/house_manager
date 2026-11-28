@@ -27,6 +27,4 @@ return [
     '@hotwired/stimulus' => ['version' => '3.2.2'],
     '@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js'],
     '@hotwired/turbo' => ['version' => '8.0.23'],
-    'alpinejs' => ['version' => '3.17.5'],
-    'alpine-turbo-drive-adapter' => ['version' => '2.2.0'],
 ];

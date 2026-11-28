@@ -1,13 +1,15 @@
-        {{ form_start(form) }}
-            {{ form_label(form.name) }}
-            {{ form_widget(form.name) }}
-            <br>
-            {{ form_label(form.description) }}
-            {{ form_widget(form.description) }}
-            <br>
-            {{ form_label(form.location)}}
-            {{ form_widget(form.location)}}
-            <br>
-
-            {{ form_widget(form.save)}}
-        {{ form_end(form) }}
+{{ form_start(form, {attr: {class: "space-y-4"}}) }}
+    <div class="space-y-1">
+        {{ form_label(form.name, null, {label_attr: {class: "block"} }) }}
+        {{ form_widget(form.name, {attr: {class: "bg-white rounded-lg px-2 py-1 w-full"} }) }}
+    </div>
+    <div class="space-y-1">
+        {{ form_label(form.description, null, {label_attr: {class: "block"} }) }}
+        {{ form_widget(form.description, {attr: {class: "bg-white rounded-lg px-2 py-1 w-full"} }) }}
+    </div>
+    <div class="space-y-1">
+        {{ form_label(form.location, null, {label_attr: {class: "block"} }) }}
+        {{ form_widget(form.location, {attr: {class: "bg-white rounded-lg px-2 py-1 w-full"} }) }}
+    </div>
+    {{ form_widget(form.save)}}
+{{ form_end(form) }}
